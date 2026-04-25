@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战锤 杀戮小队 - 胜率统计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #f7f7f7;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin: 20px 0;
+            color: #222;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .team-select {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .info {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .win-rate {
+            font-size: 26px;
+            font-weight: bold;
+            color: #b92424;
+            margin: 12px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-win { background: #2e7d32; color: white; }
+        .btn-draw { background: #ffa000; color: white; }
+        .btn-lose { background: #d32f2f; color: white; }
+        .btn-reset { background: #555; color: white; width: 100%; margin-top: 8px; }
+
+        .tip {
+            font-size: 14px;
+            color: #888;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>战锤 杀戮小队</h1>
+        <p>小队胜率统计工具</p>
+    </div>
+
+    <div class="card">
+        <select id="team" class="team-select" onchange="switchTeam()">
+            <option value="">请选择小队</option>
+            <option value="星界军">星界军</option>
+            <option value="星际战士">星际战士</option>
+            <option value="死亡守望">死亡守望</option>
+            <option value="灰骑士">灰骑士</option>
+            <option value="修女">修女</option>
+            <option value="兽人">兽人</option>
+            <option value="泰伦虫族">泰伦虫族</option>
+            <option value="太空死灵">太空死灵</option>
+            <option value="灵族">灵族</option>
+            <option value="黑暗灵族">黑暗灵族</option>
+            <option value="混沌星际战士">混沌星际战士</option>
+            <option value="基因窃取者教派">基因窃取者教派</option>
+        </select>
+
+        <div class="info">
+            当前小队：<span id="current">-</span><br>
+            总场次：<span id="total">0</span><br>
+            胜利：<span id="win">0</span><br>
+            平局：<span id="draw">0</span><br>
+            失败：<span id="lose">0</span>
+        </div>
+
+        <div class="win-rate">
+            胜率：<span id="rate">0%</span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-win" onclick="addWin()">胜利</button>
+            <button class="btn btn-draw" onclick="addDraw()">平局</button>
+            <button class="btn btn-lose" onclick="addLose()">失败</button>
+        </div>
+
+        <button class="btn btn-reset" onclick="resetTeam()">重置当前小队数据</button>
+    </div>
+
+    <p class="tip">
+        数据保存在本地设备<br>
+        Mac / 手机 均可使用
+    </p>
+
+    <script>
+        let currentTeam = '';
+        let data = JSON.parse(localStorage.getItem('killteam_data')) || {};
+
+        function switchTeam() {
+            currentTeam = document.getElementById('team').value;
+            refresh();
+        }
+
+        function initTeam() {
+            if(!data[currentTeam]) data[currentTeam] = {win:0, lose:0, draw:0};
+        }
+
+        function addWin() { if(!currentTeam)return; initTeam(); data[currentTeam].win++; save(); }
+        function addDraw() { if(!currentTeam)return; initTeam(); data[currentTeam].draw++; save(); }
+        function addLose() { if(!currentTeam)return; initTeam(); data[currentTeam].lose++; save(); }
+
+        function resetTeam() {
+            if(!currentTeam)return;
+            if(!confirm('确定重置？'))return;
+            data[currentTeam] = {win:0, lose:0, draw:0};
+            save();
+        }
+
+        function save() {
+            localStorage.setItem('killteam_data', JSON.stringify(data));
+            refresh();
+        }
+
+        function refresh() {
+            const t = data[currentTeam] || {win:0, lose:0, draw:0};
+            const total = t.win + t.lose + t.draw;
+            const rate = total === 0 ? '0.0' : (t.win / total * 100).toFixed(1);
+            
+            document.getElementById('current').innerText = currentTeam || '-';
+            document.getElementById('total').innerText = total;
+            document.getElementById('win').innerText = t.win;
+            document.getElementById('draw').innerText = t.draw;
+            document.getElementById('lose').innerText = t.lose;
+            document.getElementById('rate').innerText = rate + '%';
+        }
+
+        refresh();
+    </script>
+</body>
+</html>
